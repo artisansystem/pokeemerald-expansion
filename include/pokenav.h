@@ -119,6 +119,7 @@ enum
     POKENAV_MAIN_MENU = POKENAV_MENU_IDS_START, // The main menu where the player selects Hoenn Map/Condition/Match Call/Ribbons
     POKENAV_MAIN_MENU_CURSOR_ON_MAP,
     POKENAV_MAIN_MENU_CURSOR_ON_DEXNAV,
+    POKENAV_MAIN_MENU_CURSOR_ON_QUESTS,
     POKENAV_CONDITION_MENU,                     // The first Condition screen where the player selects Party or Search
     POKENAV_CONDITION_SEARCH_MENU,              // The Condition search menu where the player selects a search parameter
     POKENAV_MAIN_MENU_CURSOR_ON_MATCH_CALL,
@@ -139,6 +140,7 @@ enum
 enum
 {
     POKENAV_MENU_TYPE_DEFAULT,
+    POKENAV_MENU_TYPE_UNLOCK_DEXNAV,
     POKENAV_MENU_TYPE_UNLOCK_MC,
     POKENAV_MENU_TYPE_UNLOCK_MC_RIBBONS,
     POKENAV_MENU_TYPE_CONDITION,
@@ -152,6 +154,7 @@ enum
 {
     POKENAV_MENUITEM_MAP,
     POKENAV_MENUITEM_DEXNAV,
+    POKENAV_MENUITEM_QUESTS,
     POKENAV_MENUITEM_CONDITION,
     POKENAV_MENUITEM_MATCH_CALL,
     POKENAV_MENUITEM_RIBBONS,
@@ -168,7 +171,7 @@ enum
 };
 
 // Max menu options (condition search uses 6)
-#define MAX_POKENAV_MENUITEMS 6
+#define MAX_POKENAV_MENUITEMS 7
 
 enum
 {
@@ -394,6 +397,7 @@ void ShutdownPokenav(void);
 // pokenav_menu_handler.c
 bool32 PokenavCallback_Init_MainMenuCursorOnMap(void);
 bool32 PokenavCallback_Init_MainMenuCursorOnDexNav(void);
+bool32 PokenavCallback_Init_MainMenuCursorOnQuests(void);
 bool32 PokenavCallback_Init_MainMenuCursorOnMatchCall(void);
 bool32 PokenavCallback_Init_MainMenuCursorOnRibbons(void);
 bool32 PokenavCallback_Init_ConditionMenu(void);

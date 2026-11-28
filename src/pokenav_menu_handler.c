@@ -35,8 +35,9 @@ static void SetMenuInputHandler(struct Pokenav_Menu *);
 static const u8 sLastCursorPositions[] =
 {
     [POKENAV_MENU_TYPE_DEFAULT]           = 3,
-    [POKENAV_MENU_TYPE_UNLOCK_MC]         = 4,
-    [POKENAV_MENU_TYPE_UNLOCK_MC_RIBBONS] = 5,
+    [POKENAV_MENU_TYPE_UNLOCK_DEXNAV]     = 4,
+    [POKENAV_MENU_TYPE_UNLOCK_MC]         = 5,
+    [POKENAV_MENU_TYPE_UNLOCK_MC_RIBBONS] = 6,
     [POKENAV_MENU_TYPE_CONDITION]         = 2,
     [POKENAV_MENU_TYPE_CONDITION_SEARCH]  = 5
 };
@@ -46,26 +47,36 @@ static const u8 sMenuItems[][MAX_POKENAV_MENUITEMS] =
     [POKENAV_MENU_TYPE_DEFAULT] =
     {
         POKENAV_MENUITEM_MAP,
-        POKENAV_MENUITEM_DEXNAV,
+        POKENAV_MENUITEM_QUESTS,
         POKENAV_MENUITEM_CONDITION,
         [3 ... MAX_POKENAV_MENUITEMS - 1] = POKENAV_MENUITEM_SWITCH_OFF
+    },
+    [POKENAV_MENU_TYPE_UNLOCK_DEXNAV] =
+    {
+        POKENAV_MENUITEM_MAP,
+        POKENAV_MENUITEM_DEXNAV,
+        POKENAV_MENUITEM_QUESTS,
+        POKENAV_MENUITEM_CONDITION,
+        [4 ... MAX_POKENAV_MENUITEMS - 1] = POKENAV_MENUITEM_SWITCH_OFF
     },
     [POKENAV_MENU_TYPE_UNLOCK_MC] =
     {
         POKENAV_MENUITEM_MAP,
         POKENAV_MENUITEM_DEXNAV,
+        POKENAV_MENUITEM_QUESTS,
         POKENAV_MENUITEM_CONDITION,
         POKENAV_MENUITEM_MATCH_CALL,
-        [4 ... MAX_POKENAV_MENUITEMS - 1] = POKENAV_MENUITEM_SWITCH_OFF
+        [5 ... MAX_POKENAV_MENUITEMS - 1] = POKENAV_MENUITEM_SWITCH_OFF
     },
     [POKENAV_MENU_TYPE_UNLOCK_MC_RIBBONS] =
     {
         POKENAV_MENUITEM_MAP,
         POKENAV_MENUITEM_DEXNAV,
+        POKENAV_MENUITEM_QUESTS,
         POKENAV_MENUITEM_CONDITION,
         POKENAV_MENUITEM_MATCH_CALL,
         POKENAV_MENUITEM_RIBBONS,
-        [5 ... MAX_POKENAV_MENUITEMS - 1] = POKENAV_MENUITEM_SWITCH_OFF
+        [6 ... MAX_POKENAV_MENUITEMS - 1] = POKENAV_MENUITEM_SWITCH_OFF
     },
     [POKENAV_MENU_TYPE_CONDITION] =
     {
@@ -89,9 +100,12 @@ static u8 GetPokenavMainMenuType(void)
 {
     u8 menuType = POKENAV_MENU_TYPE_DEFAULT;
 
-    if (FlagGet(FLAG_ADDED_MATCH_CALL_TO_POKENAV))
+    if (FlagGet(DN_FLAG_DEXNAV_GET))
     {
-        menuType = POKENAV_MENU_TYPE_UNLOCK_MC;
+        menuType = POKENAV_MENU_TYPE_UNLOCK_DEXNAV;
+        
+        if (FlagGet(FLAG_ADDED_MATCH_CALL_TO_POKENAV))
+            menuType = POKENAV_MENU_TYPE_UNLOCK_MC;
 
         if (FlagGet(FLAG_SYS_RIBBON_GET))
             menuType = POKENAV_MENU_TYPE_UNLOCK_MC_RIBBONS;
@@ -127,6 +141,21 @@ bool32 PokenavCallback_Init_MainMenuCursorOnDexNav(void)
     SetMenuInputHandler(menu);
     return TRUE;
 }
+
+bool32 PokenavCallback_Init_MainMenuCursorOnQuests(void)
+{
+    struct Pokenav_Menu *menu = AllocSubstruct(POKENAV_SUBSTRUCT_MAIN_MENU_HANDLER, sizeof(struct Pokenav_Menu));
+    if (!menu)
+        return FALSE;
+
+    menu->menuType = GetPokenavMainMenuType();
+    menu->cursorPos = POKENAV_MENUITEM_QUESTS;
+    menu->currMenuItem = POKENAV_MENUITEM_QUESTS;
+    menu->helpBarIndex = HELPBAR_NONE;
+    SetMenuInputHandler(menu);
+    return TRUE;
+}
+
 
 bool32 PokenavCallback_Init_MainMenuCursorOnMatchCall(void)
 {
@@ -244,6 +273,9 @@ static u32 HandleMainMenuInput(struct Pokenav_Menu *menu)
         case POKENAV_MENUITEM_DEXNAV:
             SetMenuIdAndCB(menu, POKENAV_DEXNAV);
             return POKENAV_MENU_FUNC_OPEN_DEXNAV;
+        case POKENAV_MENUITEM_QUESTS:
+            SetMenuIdAndCB(menu, POKENAV_QUESTS);
+            return POKENAV_MENU_FUNC_OPEN_QUESTS;
         case POKENAV_MENUITEM_CONDITION:
             menu->menuType = POKENAV_MENU_TYPE_CONDITION;
             menu->cursorPos = 0;
@@ -468,7 +500,7 @@ static u32 GetMenuId(struct Pokenav_Menu *menu)
 static void ReturnToMainMenu(struct Pokenav_Menu *menu)
 {
     menu->menuType = GetPokenavMainMenuType();
-    menu->cursorPos = 2;
+    menu->cursorPos = 3;
     menu->currMenuItem = sMenuItems[menu->menuType][menu->cursorPos];
     menu->callback = HandleMainMenuInput;
 }
