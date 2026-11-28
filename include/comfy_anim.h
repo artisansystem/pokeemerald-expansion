@@ -111,4 +111,7 @@ s32 ComfyAnimEasing_EaseOutCubic(s32 t);
 s32 ComfyAnimEasing_EaseInOutCubic(s32 t);
 s32 ComfyAnimEasing_EaseInOutBack(s32 t);
 
+// Rotom Start Menu
+u32 GetEasingComfyAnim_CurrentFrame(struct ComfyAnim *anim);
+
 #endif // SPRING_UTIL_H
